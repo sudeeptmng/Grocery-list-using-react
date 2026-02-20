@@ -1,20 +1,29 @@
 import { useState } from "react";
 import Items from "./components/Items";
+import Form from "./components/Form";
 import { groceryItems } from "./data/groceryItems";
 import { ToastContainer, toast } from "react-toastify";
+import { nanoid } from "nanoid";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 
 const App = () => {
   const [items, setItems] = useState(groceryItems);
 
+  const addItem = (itemName) => {
+    const newItem = {
+      id: nanoid(),
+      name: itemName,
+      completed: false,
+    };
+    setItems([...items, newItem]);
+    toast.success("grocery item added");
+  };
+
   const editCompleted = (itemId) => {
-    const newItems = items.map((item) => {
-      if (item.id === itemId) {
-        return { ...item, completed: !item.completed };
-      }
-      return item;
-    });
+    const newItems = items.map((item) =>
+      item.id === itemId ? { ...item, completed: !item.completed } : item
+    );
     setItems(newItems);
   };
 
@@ -27,6 +36,7 @@ const App = () => {
   return (
     <section className="section-center">
       <ToastContainer position="top-center" />
+      <Form addItem={addItem} />
       <Items
         items={items}
         editCompleted={editCompleted}

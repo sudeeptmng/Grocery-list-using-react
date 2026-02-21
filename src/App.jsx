@@ -1,18 +1,25 @@
 import { useState, useEffect, useRef } from "react";
 import Items from "./components/Items";
 import Form from "./components/Form";
-import { groceryItems } from "./data/groceryItems";
 import { ToastContainer, toast } from "react-toastify";
 import { nanoid } from "nanoid";
 import "react-toastify/dist/ReactToastify.css";
 import "./App.css";
 
+const getLocalStorage = () => {
+  const list = localStorage.getItem("grocery-list");
+  return list ? JSON.parse(list) : [];
+};
+
+const setLocalStorage = (items) => {
+  localStorage.setItem("grocery-list", JSON.stringify(items));
+};
+
 const App = () => {
-  const [items, setItems] = useState(groceryItems);
+  const [items, setItems] = useState(getLocalStorage());
   const [editId, setEditId] = useState(null);
   const inputRef = useRef(null);
 
-  // focus input when editing
   useEffect(() => {
     if (editId && inputRef.current) {
       inputRef.current.focus();
@@ -20,13 +27,13 @@ const App = () => {
   }, [editId]);
 
   const addItem = (itemName) => {
-    const newItem = {
-      id: nanoid(),
-      name: itemName,
-      completed: false,
-    };
-    setItems([...items, newItem]);
-    toast.success("grocery item added");
+    const newItems = [
+      ...items,
+      { id: nanoid(), name: itemName, completed: false },
+    ];
+    setItems(newItems);
+    setLocalStorage(newItems);
+    toast.success("item added to the list");
   };
 
   const editCompleted = (itemId) => {
@@ -36,11 +43,13 @@ const App = () => {
         : item
     );
     setItems(newItems);
+    setLocalStorage(newItems);
   };
 
   const removeItem = (itemId) => {
     const newItems = items.filter((item) => item.id !== itemId);
     setItems(newItems);
+    setLocalStorage(newItems);
     toast.success("item deleted");
   };
 
@@ -49,6 +58,7 @@ const App = () => {
       item.id === editId ? { ...item, name: newName } : item
     );
     setItems(newItems);
+    setLocalStorage(newItems);
     setEditId(null);
     toast.success("item updated");
   };
